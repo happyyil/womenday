@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>38妇女节快乐</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #ffeef8 0%, #ffe0f0 50%, #ffd6e8 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        /* 背景装饰 */
+        .bg-decoration {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            overflow: hidden;
+        }
+        
+        .star {
+            position: absolute;
+            color: #ffd700;
+            animation: twinkle 2s infinite;
+            font-size: 20px;
+        }
+        
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.2); }
+        }
+        
+        /* 主容器 */
+        .container {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        /* 数字38 */
+        .number-38 {
+            font-size: 80px;
+            font-weight: bold;
+            background: linear-gradient(45deg, #ff1493, #ff69b4, #ff1493);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 3px 3px 6px rgba(255, 20, 147, 0.3);
+            margin-bottom: 10px;
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        /* 花朵容器 */
+        .flower-container {
+            position: relative;
+            width: 300px;
+            height: 400px;
+            margin: 20px auto;
+        }
+        
+        /* 花筒 */
+        .vase {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 150px;
+            background: linear-gradient(135deg, #daa520 0%, #ffd700 50%, #daa520 100%);
+            clip-path: polygon(20% 0%, 80% 0%, 100% 100%, 0% 100%);
+            border-radius: 0 0 10px 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .vase::before {
+            content: '';
+            position: absolute;
+            top: 20%;
+            left: 10%;
+            right: 10%;
+            height: 15px;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.6), transparent);
+            border-radius: 10px;
+        }
+        
+        .vase::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 10%;
+            right: 10%;
+            height: 15px;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.6), transparent);
+            border-radius: 10px;
+        }
+        
+        /* 花茎 */
+        .stem {
+            position: absolute;
+            bottom: 140px;
+            width: 6px;
+            background: linear-gradient(to top, #228b22, #32cd32);
+            border-radius: 3px;
+            transform-origin: bottom center;
+        }
+        
+        .stem1 { left: 45%; height: 120px; transform: rotate(-10deg); }
+        .stem2 { left: 50%; height: 140px; transform: rotate(0deg); }
+        .stem3 { left: 55%; height: 130px; transform: rotate(8deg); }
+        .stem4 { left: 42%; height: 100px; transform: rotate(-15deg); }
+        .stem5 { left: 58%; height: 110px; transform: rotate(12deg); }
+        
+        /* 叶子 */
+        .leaf {
+            position: absolute;
+            width: 30px;
+            height: 15px;
+            background: linear-gradient(45deg, #228b22, #32cd32);
+            border-radius: 0 50% 0 50%;
+            transform-origin: left center;
+        }
+        
+        .leaf1 { bottom: 200px; left: 43%; transform: rotate(-30deg); }
+        .leaf2 { bottom: 220px; left: 52%; transform: rotate(30deg); }
+        .leaf3 { bottom: 180px; left: 48%; transform: rotate(-20deg); }
+        
+        /* 花朵 */
+        .flower {
+            position: absolute;
+            width: 80px;
+            height: 80px;
+            animation: sway 4s ease-in-out infinite;
+        }
+        
+        @keyframes sway {
+            0%, 100% { transform: rotate(-5deg); }
+            50% { transform: rotate(5deg); }
+        }
+        
+        .flower-center {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 25px;
+            height: 25px;
+            background: radial-gradient(circle, #ffd700, #ffa500);
+            border-radius: 50%;
+            z-index: 10;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        
+        .petal {
+            position: absolute;
+            width: 30px;
+            height: 50px;
+            border-radius: 50% 50% 50% 50%;
+            top: 50%;
+            left: 50%;
+            transform-origin: center bottom;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .flower1 { bottom: 240px; left: 35%; animation-delay: 0s; }
+        .flower1 .petal { background: linear-gradient(to top, #ff1493, #ff69b4); }
+        
+        .flower2 { bottom: 260px; left: 45%; animation-delay: 0.5s; }
+        .flower2 .petal { background: linear-gradient(to top, #ff0066, #ff4d94); }
+        
+        .flower3 { bottom: 270px; left: 55%; animation-delay: 1s; }
+        .flower3 .petal { background: linear-gradient(to top, #ff69b4, #ffb6c1); }
+        
+        .flower4 { bottom: 230px; left: 60%; animation-delay: 1.5s; }
+        .flower4 .petal { background: linear-gradient(to top, #ff6347, #ffa07a); }
+        
+        .flower5 { bottom: 250px; left: 40%; animation-delay: 2s; }
+        .flower5 .petal { background: linear-gradient(to top, #db7093, #ffc0cb); }
+        
+        /* 花瓣位置 */
+        .petal:nth-child(1) { transform: translate(-50%, -100%) rotate(0deg); }
+        .petal:nth-child(2) { transform: translate(-50%, -100%) rotate(45deg); }
+        .petal:nth-child(3) { transform: translate(-50%, -100%) rotate(90deg); }
+        .petal:nth-child(4) { transform: translate(-50%, -100%) rotate(135deg); }
+        .petal:nth-child(5) { transform: translate(-50%, -100%) rotate(180deg); }
+        .petal:nth-child(6) { transform: translate(-50%, -100%) rotate(225deg); }
+        .petal:nth-child(7) { transform: translate(-50%, -100%) rotate(270deg); }
+        .petal:nth-child(8) { transform: translate(-50%, -100%) rotate(315deg); }
+        
+        /* 祝福语 */
+        .greeting {
+            font-size: 42px;
+            font-weight: bold;
+            color: #c71585;
+            text-shadow: 2px 2px 4px rgba(199, 21, 133, 0.3);
+            margin-top: 20px;
+            letter-spacing: 8px;
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+        
+        @keyframes glow {
+            from { text-shadow: 2px 2px 4px rgba(199, 21, 133, 0.3); }
+            to { text-shadow: 2px 2px 20px rgba(199, 21, 133, 0.6), 0 0 30px rgba(255, 105, 180, 0.4); }
+        }
+        
+        /* 副标题 */
+        .subtitle {
+            font-size: 18px;
+            color: #8b4513;
+            margin-top: 15px;
+            font-style: italic;
+        }
+        
+        /* 飘落花瓣 */
+        .falling-petal {
+            position: absolute;
+            width: 15px;
+            height: 15px;
+            background: linear-gradient(45deg, #ff69b4, #ffb6c1);
+            border-radius: 50% 0 50% 50%;
+            animation: fall linear infinite;
+            opacity: 0.7;
+        }
+        
+        @keyframes fall {
+            to {
+                transform: translateY(100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+        
+        /* 响应式 */
+        @media (max-width: 600px) {
+            .number-38 { font-size: 60px; }
+            .greeting { font-size: 32px; letter-spacing: 4px; }
+            .flower-container { transform: scale(0.8); }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-decoration" id="stars"></div>
+    
+    <div class="container">
+        <div class="number-38">38</div>
+        
+        <div class="flower-container">
+            <!-- 花茎 -->
+            <div class="stem stem1"></div>
+            <div class="stem stem2"></div>
+            <div class="stem stem3"></div>
+            <div class="stem stem4"></div>
+            <div class="stem stem5"></div>
+            
+            <!-- 叶子 -->
+            <div class="leaf leaf1"></div>
+            <div class="leaf leaf2"></div>
+            <div class="leaf leaf3"></div>
+            
+            <!-- 花朵1 -->
+            <div class="flower flower1">
+                <div class="petal"></div>
+                <div class="petal"></div>
+                <div class="petal"></div>
+                <div class="petal"></div>
+                <div class="petal"></div>
+                <div class="petal"></div>
+                <div class="petal"></div>
+                <div class="petal"></div>
+                <div class="flower-center"></div>
+            </div>
+            
+            <!-- 花朵2 -->
+            <div class="flower flower2">
+                <div class="petal"></div>
+                <div class="petal"></div>
+                <div class="petal"></div>
+                <div class="petal"></div>
+                <div class="petal"></div>
+                <div class="petal"></div>
+                <div class="petal"></div>
+                <div class="petal"></div>
+                <div class="flower-center"></div>
+            </div>
+            
+            <!-- 花朵3 -->
+            <div class="flower flower3">
+                <div class="petal"></div>
+                <div class="petal"></div>
+                <div class="petal"></div>
+                <div class="petal"></div>
+                <div class="petal"></div>
+                <div class="petal"></div>
+                <div class="petal"></div>
+                <div class="petal"></div>
+                <div class="flower-center"></div>
+            </div>
+            
+            <!-- 花朵4 -->
+            <div class="flower flower4">
+                <div class="petal"></div>
+                <div class="petal"></div>
+                <div class="petal"></div>
+                <div class="petal"></div>
+                <div class="petal"></div>
+                <div class="petal"></div>
+                <div class="petal"></div>
+                <div class="petal"></div>
+                <div class="flower-center"></div>
+            </div>
+            
+            <!-- 花朵5 -->
+            <div class="flower flower5">
+                <div class="petal"></div>
+                <div class="petal"></div>
+                <div class="petal"></div>
+                <div class="petal"></div>
+                <div class="petal"></div>
+                <div class="petal"></div>
+                <div class="petal"></div>
+                <div class="petal"></div>
+                <div class="flower-center"></div>
+            </div>
+            
+            <!-- 花筒 -->
+            <div class="vase"></div>
+        </div>
+        
+        <div class="greeting">妇女节快乐</div>
+        <div class="subtitle">愿您如花般绽放，美丽永恒</div>
+    </div>
+    
+    <script>
+        // 生成背景星星
+        const starsContainer = document.getElementById('stars');
+        for (let i = 0; i < 30; i++) {
+            const star = document.createElement('div');
+            star.className = 'star';
+            star.innerHTML = '✦';
+            star.style.left = Math.random() * 100 + '%';
+            star.style.top = Math.random() * 100 + '%';
+            star.style.animationDelay = Math.random() * 2 + 's';
+            star.style.fontSize = (Math.random() * 15 + 10) + 'px';
+            starsContainer.appendChild(star);
+        }
+        
+        // 生成飘落花瓣
+        function createFallingPetal() {
+            const petal = document.createElement('div');
+            petal.className = 'falling-petal';
+            petal.style.left = Math.random() * 100 + '%';
+            petal.style.top = '-20px';
+            petal.style.animationDuration = (Math.random() * 3 + 4) + 's';
+            petal.style.opacity = Math.random() * 0.5 + 0.3;
+            document.body.appendChild(petal);
+            
+            setTimeout(() => {
+                petal.remove();
+            }, 7000);
+        }
+        
+        setInterval(createFallingPetal, 800);
+        
+        // 点击花朵互动
+        document.querySelectorAll('.flower').forEach(flower => {
+            flower.addEventListener('click', function() {
+                this.style.transform = 'scale(1.3)';
+                this.style.transition = 'transform 0.3s';
+                setTimeout(() => {
+                    this.style.transform = '';
+                }, 300);
+            });
+        });
+    </script>
+</body>
+</html>
