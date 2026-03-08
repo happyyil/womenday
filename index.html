@@ -78,7 +78,7 @@
             margin: 20px auto;
         }
         
-        /* 花筒 */
+        /* 花筒 - 可点击 */
         .vase {
             position: absolute;
             bottom: 0;
@@ -90,6 +90,28 @@
             clip-path: polygon(20% 0%, 80% 0%, 100% 100%, 0% 100%);
             border-radius: 0 0 10px 10px;
             box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            cursor: pointer;
+            transition: transform 0.3s;
+            user-select: none;
+        }
+        
+        .vase:hover {
+            transform: translateX(-50%) scale(1.05);
+            filter: brightness(1.1);
+        }
+        
+        .vase:active {
+            transform: translateX(-50%) scale(0.95);
+        }
+        
+        .vase.shake {
+            animation: shake 0.5s;
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(-50%) rotate(0deg); }
+            25% { transform: translateX(-50%) rotate(-5deg); }
+            75% { transform: translateX(-50%) rotate(5deg); }
         }
         
         .vase::before {
@@ -114,6 +136,27 @@
             border-radius: 10px;
         }
         
+        /* 点击提示 */
+        .click-hint {
+            position: absolute;
+            bottom: 160px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255, 255, 255, 0.9);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            color: #ff1493;
+            opacity: 0;
+            transition: opacity 0.3s;
+            pointer-events: none;
+            white-space: nowrap;
+        }
+        
+        .click-hint.show {
+            opacity: 1;
+        }
+        
         /* 花茎 */
         .stem {
             position: absolute;
@@ -122,6 +165,7 @@
             background: linear-gradient(to top, #228b22, #32cd32);
             border-radius: 3px;
             transform-origin: bottom center;
+            transition: transform 0.3s;
         }
         
         .stem1 { left: 45%; height: 120px; transform: rotate(-10deg); }
@@ -150,11 +194,21 @@
             width: 80px;
             height: 80px;
             animation: sway 4s ease-in-out infinite;
+            transition: transform 0.3s;
         }
         
         @keyframes sway {
             0%, 100% { transform: rotate(-5deg); }
             50% { transform: rotate(5deg); }
+        }
+        
+        .flower.jump {
+            animation: jump 0.6s;
+        }
+        
+        @keyframes jump {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-30px) scale(1.1); }
         }
         
         .flower-center {
@@ -230,6 +284,60 @@
             font-style: italic;
         }
         
+        /* 音乐控制 */
+        .music-control {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 100;
+            background: rgba(255, 255, 255, 0.9);
+            border: none;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            cursor: pointer;
+            font-size: 24px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            transition: all 0.3s;
+        }
+        
+        .music-control:hover {
+            transform: scale(1.1);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        
+        .music-control.playing {
+            animation: rotate 3s linear infinite;
+        }
+        
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        
+        /* 爱心特效 */
+        .heart {
+            position: absolute;
+            color: #ff1493;
+            font-size: 20px;
+            pointer-events: none;
+            animation: float-up 1s ease-out forwards;
+        }
+        
+        @keyframes float-up {
+            0% {
+                opacity: 1;
+                transform: translateY(0) scale(0);
+            }
+            50% {
+                transform: translateY(-50px) scale(1.2);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-100px) scale(0);
+            }
+        }
+        
         /* 飘落花瓣 */
         .falling-petal {
             position: absolute;
@@ -257,6 +365,14 @@
     </style>
 </head>
 <body>
+    <!-- 背景音乐 -->
+    <audio id="bgMusic" loop>
+        <source src="https://cdn.pixabay.com/download/audio/2022/05/27/audio_1808fbf07a.mp3?filename=soft-piano-100-bpm-121529.mp3" type="audio/mpeg">
+    </audio>
+    
+    <!-- 音乐控制按钮 -->
+    <button class="music-control" id="musicBtn" title="点击播放音乐">🎵</button>
+    
     <div class="bg-decoration" id="stars"></div>
     
     <div class="container">
@@ -274,6 +390,9 @@
             <div class="leaf leaf1"></div>
             <div class="leaf leaf2"></div>
             <div class="leaf leaf3"></div>
+            
+            <!-- 点击提示 -->
+            <div class="click-hint" id="clickHint">💝 点击花瓶有惊喜！</div>
             
             <!-- 花朵1 -->
             <div class="flower flower1">
@@ -340,8 +459,8 @@
                 <div class="flower-center"></div>
             </div>
             
-            <!-- 花筒 -->
-            <div class="vase"></div>
+            <!-- 花筒 - 可点击 -->
+            <div class="vase" id="vase"></div>
         </div>
         
         <div class="greeting">妇女节快乐</div>
@@ -360,6 +479,79 @@
             star.style.animationDelay = Math.random() * 2 + 's';
             star.style.fontSize = (Math.random() * 15 + 10) + 'px';
             starsContainer.appendChild(star);
+        }
+        
+        // 音乐控制
+        const bgMusic = document.getElementById('bgMusic');
+        const musicBtn = document.getElementById('musicBtn');
+        let isPlaying = false;
+        
+        musicBtn.addEventListener('click', () => {
+            if (isPlaying) {
+                bgMusic.pause();
+                musicBtn.textContent = '🎵';
+                musicBtn.classList.remove('playing');
+            } else {
+                bgMusic.play().catch(e => console.log('播放失败:', e));
+                musicBtn.textContent = '🎶';
+                musicBtn.classList.add('playing');
+            }
+            isPlaying = !isPlaying;
+        });
+        
+        // 花瓶点击互动
+        const vase = document.getElementById('vase');
+        const clickHint = document.getElementById('clickHint');
+        const flowers = document.querySelectorAll('.flower');
+        
+        // 显示提示
+        setTimeout(() => {
+            clickHint.classList.add('show');
+            setTimeout(() => {
+                clickHint.classList.remove('show');
+            }, 3000);
+        }, 2000);
+        
+        vase.addEventListener('click', (e) => {
+            // 花瓶摇晃
+            vase.classList.add('shake');
+            setTimeout(() => vase.classList.remove('shake'), 500);
+            
+            // 花朵跳跃
+            flowers.forEach((flower, index) => {
+                setTimeout(() => {
+                    flower.classList.add('jump');
+                    setTimeout(() => flower.classList.remove('jump'), 600);
+                }, index * 100);
+            });
+            
+            // 生成爱心
+            createHeart(e.clientX, e.clientY);
+            for (let i = 0; i < 5; i++) {
+                setTimeout(() => {
+                    createHeart(
+                        e.clientX + (Math.random() - 0.5) * 100,
+                        e.clientY + (Math.random() - 0.5) * 50
+                    );
+                }, i * 100);
+            }
+            
+            // 播放音效（如果音乐在播放）
+            if (isPlaying) {
+                bgMusic.volume = 0.3;
+                setTimeout(() => bgMusic.volume = 1, 200);
+            }
+        });
+        
+        // 创建爱心
+        function createHeart(x, y) {
+            const heart = document.createElement('div');
+            heart.className = 'heart';
+            heart.innerHTML = '💖';
+            heart.style.left = x + 'px';
+            heart.style.top = y + 'px';
+            document.body.appendChild(heart);
+            setTimeout(() => heart.remove(), 1000);
         }
         
         // 生成飘落花瓣
@@ -387,6 +579,20 @@
                 setTimeout(() => {
                     this.style.transform = '';
                 }, 300);
+            });
+        });
+        
+        // 自动尝试播放音乐（部分浏览器可能阻止）
+        window.addEventListener('load', () => {
+            // 静音自动播放（符合浏览器策略）
+            bgMusic.volume = 0.5;
+            bgMusic.play().then(() => {
+                isPlaying = true;
+                musicBtn.textContent = '🎶';
+                musicBtn.classList.add('playing');
+            }).catch(() => {
+                // 自动播放被阻止，等待用户点击
+                console.log('等待用户交互后播放音乐');
             });
         });
     </script>
